@@ -1,0 +1,24 @@
+
+# Data processing
+pandas
+numpy
+openpyxl
+
+# Data engineering
+duckdb
+dbt-core
+dbt-duckdb
+
+# Statistics and A/B testing
+scipy
+statsmodels
+
+# Visualization and dashboard
+plotly
+streamlit
+
+# Jupyter notebooks
+ipykernel
+
+# Testing
+pytest
