@@ -18,6 +18,7 @@ streamlit
 
 # Jupyter notebooks
 ipykernel
+nbformat
 
 # Testing
 pytest
