@@ -129,26 +129,99 @@ The dashboard is available online, but it displays saved results from a historic
 
 ## Project workflow
 
-```text
-Original CSV
-    ↓
-Python ingestion → DuckDB database
-    ↓
-dbt staging, data transformation and validation
-    ↓
-Exploratory data analysis (Jupyter)
-    ↓
-A/B testing (Jupyter and reusable Python functions)
-    ↓
-Results / business report / Streamlit dashboard
+```mermaid
+flowchart TD
+    CSV[("Hillstrom dataset<br/>64,000 customers")]:::data
+    LOAD("Load data<br/>Python + DuckDB"):::engineering
+    DBT("Prepare the A/B dataset<br/>SQL + dbt"):::engineering
+    EDA("Explore the customer groups<br/>Jupyter notebook"):::analysis
+    AB("Measure the campaign impact<br/>A/B testing"):::analysis
+    JSON[("Saved analysis results<br/>JSON")]:::output
+    REPORT("Business report<br/>Findings and recommendation"):::output
+    DASH("Streamlit dashboard<br/>Interactive charts"):::output
+    DQ("Data validation<br/>26 dbt tests"):::quality
+    QA("Automated testing<br/>37 Python tests + GitHub Actions"):::quality
+
+    CSV --> LOAD --> DBT
+    DBT -->|42,613 customers in groups A and B| EDA
+    EDA --> AB
+    AB --> JSON --> DASH
+    AB --> REPORT
+    DBT -.-> DQ
+    AB -.-> QA
+
+    classDef data fill:#E2E8F0,stroke:#64748B,color:#0F172A,stroke-width:1.5px;
+    classDef engineering fill:#DBEAFE,stroke:#3B82F6,color:#1E3A5F,stroke-width:1.5px;
+    classDef analysis fill:#EDE9FE,stroke:#8B5CF6,color:#3B1A72,stroke-width:1.5px;
+    classDef output fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:1.5px;
+    classDef quality fill:#FFEDD5,stroke:#D97706,color:#78350F,stroke-width:1.5px,stroke-dasharray:4 3;
 ```
 
-1. **Data ingestion:** Load and validate the original CSV in DuckDB.
-2. **Data preparation:** Use SQL and dbt to create a clean, customer-level A/B dataset while preserving the original records.
-3. **Exploratory data analysis (EDA):** Understand the data, identify unusual values and compare customer characteristics before the email campaign.
-4. **A/B testing:** Check group allocation, estimate an example sample size, test the primary purchase metric and estimate the impact on revenue.
-5. **Communication:** Explain the findings in a business report and an interactive dashboard.
-6. **Testing and automation:** Validate the data and Python functions, with GitHub Actions running the Python tests automatically.
+The solid arrows follow the data from the original CSV to the final business results. The dashed arrows show the checks that support the analysis.
+
+**Explore the workflow:** Expand any stage below to understand what happens and open its files.
+
+<details>
+<summary><b>Data ingestion — from raw CSV to DuckDB</b></summary>
+
+The original dataset is checked for its expected file checksum and structure before being loaded into DuckDB.
+
+- [ingest.py](src/ingest.py)
+
+</details>
+
+<details>
+<summary><b>Data preparation — SQL models and validation</b></summary>
+
+dbt standardizes the customer records, selects the two experimental groups and runs 26 data quality tests.
+
+- [Staging model](dbt/models/staging/stg_hillstrom.sql)
+- [A/B dataset model](dbt/models/marts/ab_test_customers.sql)
+- [Data quality tests](dbt/tests/)
+
+</details>
+
+<details>
+<summary><b>Exploratory analysis — understand the customer groups</b></summary>
+
+The EDA notebook explores the data, identifies unusual values and checks whether the groups have similar customer characteristics before the campaign.
+
+- [eda.ipynb](notebooks/eda.ipynb)
+
+</details>
+
+<details>
+<summary><b>A/B testing — did the email make a difference?</b></summary>
+
+The analysis checks group allocation, calculates an example sample size, compares purchase rates and estimates additional revenue.
+
+- [Experiment plan](reports/experiment_plan.md)
+- [ab_testing.ipynb](notebooks/ab_testing.ipynb)
+- [ab_testing.py](src/ab_testing.py)
+
+</details>
+
+<details>
+<summary><b>Business results — report and dashboard</b></summary>
+
+The results are saved in JSON and presented in a report and a dashboard to help the business understand the findings.
+
+- [Results report](reports/results.md)
+- [Saved results](app/ab_test_results.json)
+- [Dashboard code](app/dashboard.py)
+- [Open the live dashboard](https://ecommerce-campaign-ab-testing.streamlit.app/)
+
+</details>
+
+<details>
+<summary><b>Testing and automation — check the analysis code</b></summary>
+
+The 37 Python tests check the analysis functions and their output. GitHub Actions runs the tests automatically.
+
+- [Python tests](tests/test_ab_testing.py)
+- [GitHub Actions workflow](.github/workflows/ci.yml)
+
+</details>
 
 ### Statistical methods and quality checks
 
@@ -166,7 +239,7 @@ The sample-size calculation is an example of future experiment planning, not the
 
 ## Project structure
 
-The tree below includes all files tracked in Git, with a short description of each.
+The tree below lists the files tracked in Git, with a short description of each. The dashboard screenshots are grouped under `assets/`.
 
 ```text
 ecommerce-campaign-ab-testing/
@@ -178,19 +251,7 @@ ecommerce-campaign-ab-testing/
 ├── app/                                          # Interactive dashboard
 │   ├── ab_test_results.json                      # Saved aggregate results for cloud deployment
 │   └── dashboard.py                              # Streamlit dashboard application
-├── assets/                                       # Dashboard screenshots
-│   ├── Screenshot 2027-01-01 182909.png           # Overview and main metrics
-│   ├── Screenshot 2027-01-01 182921.png           # Overview comparison and recommendation
-│   ├── Screenshot 2027-01-01 182929.png           # Overview customer summary
-│   ├── Screenshot 2027-01-01 182938.png           # Conversion metrics
-│   ├── Screenshot 2027-01-01 182948.png           # Estimated extra buyers and confidence range
-│   ├── Screenshot 2027-01-01 182957.png           # Website visit results
-│   ├── Screenshot 2027-01-01 183009.png           # Revenue metrics
-│   ├── Screenshot 2027-01-01 183023.png           # Revenue confidence range
-│   ├── Screenshot 2027-01-01 183031.png           # Estimated additional revenue
-│   ├── Screenshot 2027-01-01 183042.png           # Experiment evaluation and allocation
-│   ├── Screenshot 2027-01-01 183054.png           # Sample size and significance
-│   └── Screenshot 2027-01-01 183110.png           # Statistical details and limitations
+├── assets/                                       # Dashboard screenshots (12 PNG files)
 ├── dbt/                                          # SQL transformations and validation
 │   ├── models/                                   # dbt data models
 │   │   ├── marts/                                # Analysis-ready data
