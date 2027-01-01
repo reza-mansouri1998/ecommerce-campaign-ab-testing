@@ -2,7 +2,7 @@
 
 Last updated: 2027-01-01
 
-**Current phase:** Phase 4 completed.
+**Current phase:** Phase 5 completed.
 
 ## Progress
 
@@ -11,17 +11,18 @@ Last updated: 2027-01-01
 - [x] Phase 2: Exploratory data analysis.
 - [x] Phase 3: Statistical A/B testing and business results.
 - [x] Phase 4: Streamlit dashboard.
-- [ ] Phase 5: Unit tests and GitHub Actions.
+- [x] Phase 5: Unit tests and GitHub Actions.
 - [ ] Phase 6: Final review and documentation.
 
-## Completed in Phase 4
+## Completed in Phase 5
 
-- Built a Streamlit dashboard with four pages: Overview, Conversion, Revenue and Evaluation.
-- Added clear graphs and short explanations of the results.
-- Added a custom theme to match my other project.
-- Checked all four pages locally and saved 12 screenshots in `assets/`.
+- Pinned the package versions in `requirements.txt`.
+- Checked dependencies: no conflicts found.
+- Added 37 Python tests for the analysis and its output.
+- All 37 tests passed locally.
+- Set up GitHub Actions and confirmed the first workflow passed.
 
-The dashboard reads the saved experiment results. It does not run a live A/B test.
+The automated tests use small sample data, so the original dataset is not needed to run them.
 
 ## Key results
 
@@ -32,6 +33,6 @@ The dashboard reads the saved experiment results. It does not run a live A/B tes
 
 ## Next steps
 
-- Confirm dependency versions.
-- Write unit tests for the A/B testing functions.
-- Set up GitHub Actions to run the tests automatically.
+- Review the project structure and results.
+- Complete the README with setup instructions, findings and dashboard screenshots.
+- Check that someone else can follow the instructions and run the project.
