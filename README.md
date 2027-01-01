@@ -2,63 +2,253 @@
 
 [![Python tests](https://github.com/reza-mansouri1998/ecommerce-campaign-ab-testing/actions/workflows/ci.yml/badge.svg)](https://github.com/reza-mansouri1998/ecommerce-campaign-ab-testing/actions/workflows/ci.yml)
 
+**[Open the live Streamlit dashboard](https://ecommerce-campaign-ab-testing.streamlit.app/)**
+
+An end-to-end data analytics project that uses a real e-commerce experiment to measure whether sending a marketing email increases purchases and revenue.
+
 ## Overview
 
-Can a promotional email bring in more customers and revenue?
+### The business problem
 
-This project analyzes a real two-week email experiment using the Hillstrom dataset. I compare customers assigned to the menswear email with customers assigned no email, and use the results to decide whether the campaign is worth continuing.
+Imagine an online retailer sends a promotional email to thousands of customers. Over the next two weeks, some of them visit the website and make a purchase. The marketing team sees the sales, but there is a problem: some of those customers might have bought something even if they had never received the email.
 
-## Results
+Looking at sales after a campaign is not enough to know whether the campaign actually worked. Without a fair comparison, a business may keep spending money on campaigns that generate little additional value, or stop campaigns that are genuinely effective.
 
-| Metric | No email (A) | Menswear email (B) |
-| --- | ---: | ---: |
-| Customers | 21,306 | 21,307 |
-| Buyers | 122 | 267 |
-| Purchase rate | 0.57% | 1.25% |
-| Website visit rate | 10.62% | 18.28% |
-| Revenue per customer | $0.65 | $1.42 |
+In this project, I use **A/B testing** to answer that question. I compare two randomly assigned groups of existing customers:
 
-The email increased the purchase rate by 0.681 percentage points (+118.84% relative to group A). That is about **68 extra buyers per 10,000 customers** (95% confidence interval: 50–86).
+- **Group A (control):** Customers assigned no marketing email.
+- **Group B (treatment):** Customers assigned a menswear marketing email.
 
-Estimated extra revenue for the email group was **$16,403** before costs. The purchase result was statistically significant (p-value = 1.52e-13).
+I measure how their purchase rates, website visits and spending differ during the same two-week period.
 
-**Recommendation:** Consider continuing the campaign, but check costs and profit margins before scaling. Revenue and website visits are secondary results. The dataset does not allow us to calculate profit or ROI.
+The goal is not just to find a difference between the groups. It is to understand how much additional business the email generated, how reliable the result is, and whether the campaign is worth continuing.
 
-[Full results](reports/results.md) · [Experiment plan](reports/experiment_plan.md)
+### How this project can help a business
 
-## Dashboard
+| Business question | What the analysis provides |
+| --- | --- |
+| Did the email lead to more purchases? | A comparison with customers who were not assigned an email. |
+| How much did the campaign improve sales? | An estimate of extra buyers and revenue attributable to the email. |
+| Is the result reliable? | Data quality checks, group balance checks, statistical tests and confidence intervals. |
+| Should we continue the campaign? | Evidence to support a decision, alongside the cost and profitability checks still needed. |
+| How many customers do we need for our next experiment? | An example sample-size calculation for planning a future test. |
 
-The Streamlit dashboard presents the results in four pages: Overview, Conversion, Revenue and Evaluation. It reads saved experiment results, not live campaign data.
-
-![Dashboard overview](assets/Screenshot%202027-01-01%20182909.png)
-
-[More dashboard screenshots](assets/)
-
-## Project workflow
-
-CSV → Python and DuckDB → dbt → Exploratory analysis → A/B testing → Streamlit dashboard
-
-- **Data engineering:** Load the original CSV, clean it with SQL and check data quality.
-- **Analysis:** Explore the groups, check their balance and test the difference in purchase rates. Estimate revenue impact with bootstrapping.
-- **Testing:** 26 dbt data quality tests and 37 Python tests passed. GitHub Actions runs the Python tests automatically.
+This workflow is useful for e-commerce, digital marketing and customer relationship management (CRM) teams. It can also be adapted to other randomized experiments, such as testing promotional offers, website changes or different email campaigns.
 
 ## Dataset
 
-The [Hillstrom email experiment](https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html) by Kevin Hillstrom (2008) includes 64,000 customers. The main comparison uses 42,613 customers; the womenswear email group is excluded by design.
+I used the [Hillstrom email experiment](https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html), published by Kevin Hillstrom in 2008 as part of the MineThatData E-Mail Analytics and Data Mining Challenge.
 
-Obtain the original file, `Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv`, from the [original challenge](https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html) or a [public copy](https://github.com/W-Tran/uplift-modelling/blob/master/data/hillstrom/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv). Save it without changing its contents as `data/raw/hillstrom.csv`.
+The dataset contains **64,000 customers** who had purchased from a retailer during the previous 12 months. Customers were randomly assigned to one of three groups, and their website visits, purchases and spending were recorded over the following two weeks.
 
-Use the downloaded file only if its SHA-256 matches the value below. The ingestion script checks this automatically:
+| Original experiment group | Customers | Role in this project |
+| --- | ---: | --- |
+| No E-Mail | 21,306 | Group A — control |
+| Mens E-Mail | 21,307 | Group B — treatment |
+| Womens E-Mail | 21,387 | Not included in the main comparison |
+| **Total** | **64,000** | **42,613 customers in the A/B analysis** |
 
-`0e5893329d8b93cefecc571777672028290ab69865718020c78c7284f291aece`
+I focus on the menswear email versus no email to keep the project centered on one clear business question. The womenswear group is excluded from the main comparison by design, not because of its results.
 
-The raw dataset and generated files are not included in the repository. No TensorFlow installation is needed.
+### Why I chose this dataset
+
+- It comes from a real randomized marketing experiment, rather than a simulated A/B test.
+- It includes a no-email control group, which helps separate the impact of the campaign from purchases that would have happened anyway.
+- It contains customer purchase history, allowing me to check whether the groups were similar before the campaign.
+- It provides actual purchase and spending outcomes, not only website visits.
+- Many customers did not buy anything. This makes the analysis more realistic: a business needs to consider the revenue from all assigned customers, including those who spent nothing.
+
+### What the data contains
+
+Each row represents one customer record. The original dataset has 12 columns.
+
+| Column | Meaning |
+| --- | --- |
+| `recency` | Months since the customer's last purchase. |
+| `history_segment` | Previous spending category. |
+| `history` | Amount spent in the previous 12 months (USD). |
+| `mens` | Whether the customer previously bought menswear. |
+| `womens` | Whether the customer previously bought womenswear. |
+| `zip_code` | Area category, such as urban, suburban or rural, rather than an actual postal code. |
+| `newbie` | Whether the customer was acquired in the previous 12 months. |
+| `channel` | Previous shopping channel, such as web, phone or multiple channels. |
+| `segment` | The email group to which the customer was assigned. |
+| `visit` | Whether the customer visited the website during the experiment. |
+| `conversion` | Whether the customer made a purchase during the experiment. |
+| `spend` | Amount spent during the experiment (USD). |
+
+**Main metric:** Purchase rate — the percentage of all assigned customers who made a purchase.
+
+**Secondary metrics:** Website visit rate and average revenue per assigned customer, including those who spent nothing.
+
+## Results
+
+| Metric | No email (A) | Menswear email (B) | Change (B − A) |
+| --- | ---: | ---: | ---: |
+| Customers | 21,306 | 21,307 | — |
+| Buyers | 122 | 267 | — |
+| Purchase rate | 0.57% | 1.25% | +0.681 percentage points |
+| Website visit rate | 10.62% | 18.28% | +7.66 percentage points |
+| Average revenue per customer | $0.65 | $1.42 | +$0.77 |
+
+### What these numbers mean
+
+- **More purchases:** For every 10,000 customers, about 57 bought something without the email, compared with 125 in the email group. That is an estimated **68 extra buyers per 10,000 customers**. The purchase rate was about 119% higher in the email group.
+- **Reliable purchase result:** The estimated difference is positive, with a 95% confidence interval of about 50 to 86 extra buyers per 10,000. The result is statistically significant (p-value = 1.52 × 10⁻¹³).
+- **Additional revenue:** The estimated extra revenue for the 21,307 customers in group B is **$16,403 before costs**, with a 95% bootstrap confidence interval of about $10,321 to $22,698.
+- **More website visits:** The email group also visited the website more often. Visits and revenue are secondary, exploratory findings.
+
+### Business recommendation
+
+The results support considering the menswear email campaign for continued use. Based on the A/B comparison, I estimate that the campaign led to about **145 extra buyers** in the email group.
+
+However, additional revenue does not automatically mean additional profit. Before sending the email to a larger audience, the business should check campaign costs, product margins and whether the campaign remains effective with other customers.
+
+The dataset does not contain those costs or margins, so I cannot calculate profit or return on investment (ROI).
+
+For more details, see the [experiment plan](reports/experiment_plan.md) and [full results report](reports/results.md).
+
+## Live dashboard
+
+**[View the dashboard online](https://ecommerce-campaign-ab-testing.streamlit.app/)**
+
+I built a Streamlit dashboard to make the experiment understandable without needing a background in statistics. It includes a short explanation below the charts and results so users can understand what the numbers mean for the business.
+
+| Page | What it shows |
+| --- | --- |
+| Overview | Main results, customer groups and business recommendation. |
+| Conversion | Purchase rates, website visits and estimated extra buyers. |
+| Revenue | Average revenue per customer, extra revenue and uncertainty. |
+| Evaluation | Data quality, group allocation, example sample size and statistical results. |
+
+![Dashboard overview](assets/Screenshot%202027-01-01%20182909.png)
+
+[View all dashboard screenshots](assets/)
+
+The dashboard is available online, but it displays saved results from a historical experiment. It does not monitor a live marketing campaign.
+
+## Project workflow
+
+```text
+Original CSV
+    ↓
+Python ingestion → DuckDB database
+    ↓
+dbt staging, data transformation and validation
+    ↓
+Exploratory data analysis (Jupyter)
+    ↓
+A/B testing (Jupyter and reusable Python functions)
+    ↓
+Results / business report / Streamlit dashboard
+```
+
+1. **Data ingestion:** Load and validate the original CSV in DuckDB.
+2. **Data preparation:** Use SQL and dbt to create a clean, customer-level A/B dataset while preserving the original records.
+3. **Exploratory data analysis (EDA):** Understand the data, identify unusual values and compare customer characteristics before the email campaign.
+4. **A/B testing:** Check group allocation, estimate an example sample size, test the primary purchase metric and estimate the impact on revenue.
+5. **Communication:** Explain the findings in a business report and an interactive dashboard.
+6. **Testing and automation:** Validate the data and Python functions, with GitHub Actions running the Python tests automatically.
+
+### Statistical methods and quality checks
+
+| Method | Why it is used |
+| --- | --- |
+| Group balance and sample ratio mismatch (SRM) checks | Check whether measured customer characteristics and group sizes look reasonable. No allocation warning was found. |
+| Sample-size calculation | Plan a future test using a 1% baseline purchase rate, a minimum difference of 0.3 percentage points and 80% power. The example requires 19,744 customers per group. |
+| Two-proportion z-test | Test whether the purchase rates differ, using a 5% significance level. The implementation uses Fisher's exact test for small expected counts. |
+| 95% Newcombe confidence interval | Estimate a range for the purchase-rate difference, rather than relying on a single number. |
+| Bootstrap (10,000 resamples) | Estimate uncertainty in revenue differences, including zero-spending customers. |
+
+The sample-size calculation is an example of future experiment planning, not the original experiment's design or a calculation of its actual power.
+
+**Validation:** All 26 dbt data quality tests and 37 Python tests passed during development. The Python tests include a temporary-database integration test and do not require the original dataset.
+
+## Project structure
+
+The tree below includes all files tracked in Git, with a short description of each.
+
+```text
+ecommerce-campaign-ab-testing/
+├── .github/                                      # GitHub automation
+│   └── workflows/                                # Continuous integration workflows
+│       └── ci.yml                                # Installs dependencies and runs Python tests
+├── .streamlit/                                   # Streamlit settings
+│   └── config.toml                               # Dashboard theme and configuration
+├── app/                                          # Interactive dashboard
+│   ├── ab_test_results.json                      # Saved aggregate results for cloud deployment
+│   └── dashboard.py                              # Streamlit dashboard application
+├── assets/                                       # Dashboard screenshots
+│   ├── Screenshot 2027-01-01 182909.png           # Overview and main metrics
+│   ├── Screenshot 2027-01-01 182921.png           # Overview comparison and recommendation
+│   ├── Screenshot 2027-01-01 182929.png           # Overview customer summary
+│   ├── Screenshot 2027-01-01 182938.png           # Conversion metrics
+│   ├── Screenshot 2027-01-01 182948.png           # Estimated extra buyers and confidence range
+│   ├── Screenshot 2027-01-01 182957.png           # Website visit results
+│   ├── Screenshot 2027-01-01 183009.png           # Revenue metrics
+│   ├── Screenshot 2027-01-01 183023.png           # Revenue confidence range
+│   ├── Screenshot 2027-01-01 183031.png           # Estimated additional revenue
+│   ├── Screenshot 2027-01-01 183042.png           # Experiment evaluation and allocation
+│   ├── Screenshot 2027-01-01 183054.png           # Sample size and significance
+│   └── Screenshot 2027-01-01 183110.png           # Statistical details and limitations
+├── dbt/                                          # SQL transformations and validation
+│   ├── models/                                   # dbt data models
+│   │   ├── marts/                                # Analysis-ready data
+│   │   │   └── ab_test_customers.sql              # Customer-level A/B dataset
+│   │   ├── staging/                              # Standardized source data
+│   │   │   ├── sources.yml                       # Raw data source definition
+│   │   │   └── stg_hillstrom.sql                  # Cleans and standardizes customer records
+│   │   └── schema.yml                            # Model descriptions and data quality tests
+│   ├── tests/                                    # Custom SQL tests
+│   │   ├── preserve_customer_records.sql         # Checks that customer records are preserved
+│   │   └── valid_customer_values.sql             # Checks valid customer values
+│   ├── dbt_project.yml                           # dbt project configuration
+│   └── profiles.yml                              # DuckDB connection settings
+├── notebooks/                                    # Analysis and visual explanations
+│   ├── ab_testing.ipynb                          # Statistical analysis and business interpretation
+│   └── eda.ipynb                                 # Exploratory analysis and group balance checks
+├── reports/                                      # Experiment documentation
+│   ├── experiment_plan.md                        # Hypotheses, metrics and analysis plan
+│   └── results.md                                # Findings, recommendation and limitations
+├── src/                                          # Reusable Python code
+│   ├── ab_testing.py                             # A/B analysis and JSON results export
+│   └── ingest.py                                 # CSV ingestion and validation
+├── tests/                                        # Automated Python tests
+│   └── test_ab_testing.py                        # Unit and integration tests
+├── .gitignore                                    # Files excluded from Git
+├── PROJECT_PLAN.md                               # Project scope and roadmap
+├── PROJECT_STATUS.md                             # Progress through each project phase
+├── README.md                                     # Project documentation
+└── requirements.txt                              # Pinned Python dependencies
+```
+
+### Local files and generated folders
+
+These are used during local development but are not tracked in Git:
+
+```text
+ecommerce-campaign-ab-testing/
+├── data/                                         # Local experiment data
+│   ├── raw/                                      # Original dataset
+│   │   └── hillstrom.csv                         # Downloaded, unchanged source file
+│   └── processed/                                # Generated analysis files
+│       ├── analytics.duckdb                       # Local DuckDB database
+│       └── ab_test_results.json                  # Results generated by the analysis
+├── dbt/
+│   ├── logs/                                     # dbt execution logs
+│   ├── target/                                   # Compiled SQL and dbt artifacts
+│   ├── dbt_packages/                             # Downloaded dbt packages, if needed
+│   └── .user.yml                                 # Generated dbt user settings
+└── venv/ or .venv/                                # Local Python environment
+```
+
+Python caches, Jupyter checkpoints, Pytest caches and local environment files are also ignored.
 
 ## How to run the project
 
-Use Python 3.12 and Git.
-
 ### 1. Set up the environment
+
+Requirements: Python 3.12 and Git.
 
 ```bash
 git clone https://github.com/reza-mansouri1998/ecommerce-campaign-ab-testing.git
@@ -68,17 +258,58 @@ python -m venv .venv
 
 Activate the environment:
 
-- Windows PowerShell: `.\.venv\Scripts\Activate.ps1`
-- macOS/Linux: `source .venv/bin/activate`
+**Windows PowerShell**
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux**
+
+```bash
+source .venv/bin/activate
+```
+
+Install the dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
 python -m pip check
 ```
 
-### 2. Prepare and validate the data
+### 2. Quick start: run the dashboard
 
-Create the `data/raw/` folder and put the original CSV there as described above.
+```bash
+python -m streamlit run app/dashboard.py
+```
+
+Open the local URL shown in your terminal (usually http://localhost:8501).
+
+You do not need to download the dataset or rebuild the database just to view the dashboard. The repository includes saved aggregate results in `app/ab_test_results.json`.
+
+### 3. Reproduce the full analysis (optional)
+
+#### Download the dataset
+
+Obtain the original file, `Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv`, from the [original challenge](https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html) or a [public copy](https://github.com/W-Tran/uplift-modelling/blob/master/data/hillstrom/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv).
+
+Create the `data/raw/` folder and save the CSV as:
+
+```text
+data/raw/hillstrom.csv
+```
+
+Do not edit or resave the contents of the CSV. Use a copy only if its SHA-256 checksum matches the expected value:
+
+```text
+0e5893329d8b93cefecc571777672028290ab69865718020c78c7284f291aece
+```
+
+The ingestion script checks this automatically. The raw dataset is not included in the repository.
+
+#### Prepare and validate the data
+
+From the project root, run:
 
 ```bash
 python src/ingest.py
@@ -88,41 +319,54 @@ dbt test --profiles-dir .
 cd ..
 ```
 
-### 3. Run the A/B analysis
+This creates the local DuckDB database and prepares the SQL models used in the analysis.
+
+#### Explore the data
+
+Open these notebooks using the same Python environment in VS Code or Jupyter:
+
+- [eda.ipynb](notebooks/eda.ipynb) — data exploration and group balance.
+- [ab_testing.ipynb](notebooks/ab_testing.ipynb) — statistical tests, graphs and interpretations.
+
+#### Run the reusable A/B testing script
 
 ```bash
 python src/ab_testing.py
 ```
 
-This saves the results to `data/processed/ab_test_results.json`.
+This saves the calculated results to `data/processed/ab_test_results.json`. The dashboard uses the local results when available and otherwise reads the committed snapshot.
 
-Explore the [EDA notebook](notebooks/eda.ipynb) and [A/B testing notebook](notebooks/ab_testing.ipynb) using the same Python environment.
-
-### 4. Start the dashboard
+Start the dashboard again to explore the generated results:
 
 ```bash
 python -m streamlit run app/dashboard.py
 ```
 
-### 5. Run the Python tests
+### 4. Run automated tests
 
 ```bash
 python -m pytest tests/ -v
 ```
 
-These tests do not need the original dataset.
+These tests do not require the original dataset. The GitHub Actions workflow also runs the Python tests automatically.
 
-## Project structure
+## Tools and technologies
 
-| Folder | Contents |
+| Area | Tools |
 | --- | --- |
-| `src/` | Data ingestion and statistical analysis |
-| `dbt/` | SQL models and data quality tests |
-| `notebooks/` | Exploratory analysis and A/B testing |
-| `app/` | Streamlit dashboard |
-| `reports/` | Experiment plan and results |
-| `tests/` | Python tests |
-| `assets/` | Dashboard screenshots |
-| `.github/workflows/` | Automated testing |
+| Programming and data analysis | Python, Pandas, NumPy |
+| Data engineering | DuckDB, SQL, dbt |
+| Statistical analysis | SciPy, Statsmodels |
+| Visualization and notebooks | Plotly, Jupyter |
+| Dashboard | Streamlit |
+| Testing and automation | Pytest, GitHub Actions |
 
-**Tools:** Python, Pandas, NumPy, DuckDB, SQL, dbt, SciPy, Statsmodels, Plotly, Streamlit, Jupyter, Pytest and GitHub Actions.
+## Limitations
+
+- This is a historical experiment from 2008, with a two-week observation period. The results may not generalize to other retailers, customers or time periods.
+- The analysis only compares the menswear email with no email. It does not identify the best email out of all possible campaigns.
+- Original customer identifiers, assignment logs, email delivery records and unsubscribes are unavailable. Group balance checks are useful but cannot prove the original assignment process was perfect.
+- Revenue and website visits are exploratory secondary outcomes.
+- The dataset does not include campaign costs or product margins, so profit and ROI cannot be calculated.
+
+The project demonstrates how to turn experiment data into a business decision supported by evidence, while clearly separating what the data shows from what still needs to be checked.
