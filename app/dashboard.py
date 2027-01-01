@@ -11,6 +11,9 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS_PATH = ROOT / "data" / "processed" / "ab_test_results.json"
 
+if not RESULTS_PATH.is_file():
+    RESULTS_PATH = ROOT / "app" / "ab_test_results.json"
+
 # Use the same colours for each group throughout the dashboard.
 CONTROL = "#A5B5D2"
 TREATMENT = "#496995"
