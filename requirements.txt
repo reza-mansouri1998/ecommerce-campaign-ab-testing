@@ -1,24 +1,23 @@
-
 # Data processing
-pandas
-numpy
+pandas==3.1.2
+numpy==2.6.0
 
 # Data engineering
-duckdb
-dbt-core
-dbt-duckdb
+duckdb==2.0.1
+dbt-core==1.12.8
+dbt-duckdb==1.12.0
 
 # Statistics and A/B testing
-scipy
-statsmodels
+scipy==1.18.1
+statsmodels==0.15.0
 
 # Visualization and dashboard
-plotly
-streamlit
+plotly==7.3.0
+streamlit==1.69.0
 
 # Jupyter notebooks
-ipykernel
-nbformat
+ipykernel==7.4.0
+nbformat==5.11.1
 
 # Testing
-pytest
+pytest==9.2.0
