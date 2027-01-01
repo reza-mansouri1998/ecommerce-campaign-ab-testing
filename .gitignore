@@ -20,6 +20,7 @@ data/processed/
 dbt/target/
 dbt/dbt_packages/
 dbt/logs/
+dbt/.user.yml
 
 # Testing
 .pytest_cache/

@@ -1,0 +1,73 @@
+version: 2
+
+models:
+  - name: stg_hillstrom
+    description: Clean customer records for all three campaign groups.
+    columns:
+      - name: row_id
+        data_tests: [not_null, unique]
+      - name: recency_months
+        data_tests: [not_null]
+      - name: historical_spend_band
+        data_tests: [not_null]
+      - name: historical_spend
+        data_tests: [not_null]
+      - name: purchased_menswear
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+      - name: purchased_womenswear
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+      - name: zip_category
+        data_tests: [not_null]
+      - name: new_customer
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+      - name: purchase_channel
+        data_tests: [not_null]
+      - name: campaign_group
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['No E-Mail', 'Mens E-Mail', 'Womens E-Mail']
+      - name: visited
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+      - name: converted
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+      - name: revenue
+        data_tests: [not_null]
+
+  - name: ab_test_customers
+    description: Customer records for the predefined A/B comparison.
+    columns:
+      - name: row_id
+        data_tests: [not_null, unique]
+      - name: variant
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['A', 'B']

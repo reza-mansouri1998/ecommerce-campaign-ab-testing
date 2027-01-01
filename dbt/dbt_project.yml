@@ -1,0 +1,15 @@
+
+name: ecommerce_campaign_ab_testing
+version: '1.0.0'
+config-version: 2
+
+profile: ecommerce_campaign_ab_testing
+
+model-paths: ["models"]
+
+models:
+  ecommerce_campaign_ab_testing:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

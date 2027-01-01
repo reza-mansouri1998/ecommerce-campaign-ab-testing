@@ -1,0 +1,9 @@
+
+ecommerce_campaign_ab_testing:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../data/processed/analytics.duckdb
+      schema: analysis
+      threads: 2
