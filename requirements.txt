@@ -2,7 +2,6 @@
 # Data processing
 pandas
 numpy
-openpyxl
 
 # Data engineering
 duckdb
